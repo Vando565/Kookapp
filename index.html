@@ -135,7 +135,7 @@
   .ond-edit{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;background:var(--bg)}
   .ond-edit .top{display:flex;gap:9px;margin-bottom:9px;align-items:center}
   .ond-edit .top input{flex:1}
-  .ond-edit textarea{min-height:78px;margin-top:8px}
+  .ond-edit textarea{min-height:54px;margin-top:8px}
   .empty{text-align:center;padding:60px 20px;color:var(--muted)}
   .empty h2{font-size:19px;margin-bottom:8px;color:var(--ink)}
 
@@ -217,6 +217,35 @@
   .afd-rij{display:flex;align-items:center;gap:5px;padding:4px 0;font-size:14px}
   .x{color:var(--muted);padding:3px 7px;border-radius:7px;font-size:15px}
   .x:hover{background:var(--bg2);color:var(--accent)}
+
+  /* ingrediënten-editor: hoeveelheid | eenheid | ingrediënt */
+  .ing-rij{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .ing-rij input.ih-q{
+    flex:0 0 62px;width:62px;text-align:right;padding:9px 8px;border-radius:10px;
+    border:1px solid var(--line);background:var(--bg);outline:none;font-variant-numeric:tabular-nums
+  }
+  .ing-rij select.eh-sel{
+    flex:0 0 90px;width:90px;padding:9px 4px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);font-size:13px;outline:none;cursor:pointer;color:var(--ink)
+  }
+  .ing-rij input.ih-n{
+    flex:1 1 auto;min-width:0;width:auto;padding:9px 12px;border-radius:10px;
+    border:1px solid var(--line);background:var(--bg);outline:none
+  }
+  .ing-rij input:focus,.ing-rij select:focus{border-color:var(--accent)}
+  .ing-rij .x{flex-shrink:0}
+  .ing-knoppen{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .ing-knoppen .btn{padding:5px 12px;font-size:13px}
+  .plak{margin-top:11px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+  .plak textarea{
+    min-height:112px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);outline:none;resize:vertical;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.55
+  }
+  @media (max-width:420px){
+    .ing-rij select.eh-sel{flex:0 0 76px;width:76px}
+    .ing-rij input.ih-q{flex:0 0 54px;width:54px}
+  }
 </style>
 </head>
 <body>
@@ -1163,6 +1192,12 @@ const AFD_REGELS = [
 ];
 function afdelingNaam(id){ const a = AFDELINGEN.find(x=>x.id===id); return a ? a.naam : 'Rest'; }
 
+/* eenheden voor het keuzemenu bij een ingrediënt */
+const EENHEDEN = ['','g','gr','kg','ml','cl','dl','l','st','stuks','el','tl','koffielepel','snuifje','mespunt',
+  'teen','tenen','blik','blikje','pak','pakje','zakje','fles','flessen','potje','bakje','doos',
+  'plant','bos','bussel','takje','blad','bladen','bol','bollen','teentje','bil','billen',
+  'plak','snee','spie','scheut','scheutje','handvol','kop','rol','vel','portie','porties'];
+
 const S = {
   tab:'hapje', sub:'alles', q:'', recepten:[], loaded:false, db:null, dbFail:false, assets:null,
   open:null, editing:null, lijst:new Set(), porties:{}, keuze:{}, modal:null, bezig:false,
@@ -1232,6 +1267,93 @@ function ingLine(i, factor){
   return [q, i.u, i.n].filter(Boolean).join(' ');
 }
 function ingLineFull(i){ return ingLine(i,1); }
+/* ---- ingrediënten-editor: hoeveelheid | eenheid | ingrediënt ---- */
+function eenheidSelect(huidig){
+  const sel = el('select',{class:'eh-sel', title:'Eenheid'});
+  const lijst = EENHEDEN.slice();
+  if(huidig && lijst.indexOf(huidig)<0) lijst.splice(1, 0, huidig);
+  lijst.forEach(u=>{
+    const o = el('option',{value:u, text: u==='' ? '—' : u});
+    if(u === (huidig||'')) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.appendChild(el('option',{value:'__ander__', text:'andere…'}));
+  sel.addEventListener('change',()=>{
+    if(sel.value !== '__ander__') return;
+    const v = (prompt('Welke eenheid?') || '').trim();
+    if(v){
+      const o = el('option',{value:v, text:v});
+      sel.insertBefore(o, sel.children[1] || null);
+      sel.value = v;
+    } else sel.value = '';
+  });
+  return sel;
+}
+function ingRij(i, naVolgende){
+  const rij = el('div',{class:'ing-rij'});
+  const q = el('input',{class:'ih-q', type:'text', inputmode:'decimal',
+    value: (i && i.q!=null) ? fmtQty(i.q) : '', placeholder:'500'});
+  const u = eenheidSelect(i ? i.u : '');
+  const n = el('input',{class:'ih-n', type:'text', value: i ? i.n : '', placeholder:'tomaten'});
+  n.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); naVolgende(rij); } });
+  rij.appendChild(q); rij.appendChild(u); rij.appendChild(n);
+  rij.appendChild(el('button',{class:'x', title:'Deze lijn weg', onclick:()=>{
+    rij.remove();
+    if(!rij.parentNode && !document.querySelector('.ing-rij')) naVolgende(null);
+  }},['✕']));
+  return rij;
+}
+function ingEditor(lijst){
+  const box = el('div',{class:'ing-editor'});
+  const rijen = el('div');
+  function voegToe(na, data){
+    const r = ingRij(data||null, voegToe);
+    if(na && na.parentNode === rijen) rijen.insertBefore(r, na.nextSibling);
+    else rijen.appendChild(r);
+    const f = r.querySelector('.ih-q'); if(f) f.focus();
+    return r;
+  }
+  ((lijst && lijst.length) ? lijst : [null]).forEach(i=> rijen.appendChild(ingRij(i, voegToe)));
+  box.appendChild(rijen);
+
+  const knoppen = el('div',{class:'ing-knoppen'});
+  knoppen.appendChild(el('button',{class:'btn', onclick:()=>voegToe(null,null)},['+ Ingrediënt']));
+  const plakPaneel = el('div',{class:'plak', style:'display:none'});
+  knoppen.appendChild(el('button',{class:'btn ghost', onclick:()=>{
+    plakPaneel.style.display = plakPaneel.style.display==='none' ? '' : 'none';
+    if(plakPaneel.style.display==='') plakPaneel.querySelector('textarea').focus();
+  }},['⇪ Lijst plakken']));
+  box.appendChild(knoppen);
+
+  const ta = el('textarea',{placeholder:'1500 gr Gehakt\n3 flessen Tomatensaus\n1 el olijfolie'});
+  plakPaneel.appendChild(el('div',{class:'hint', style:'margin:0 0 7px', text:'Eén ingrediënt per lijn, hoeveelheid vooraan. Ik zet ze in aparte velden.'}));
+  plakPaneel.appendChild(ta);
+  plakPaneel.appendChild(el('button',{class:'btn primary', style:'margin-top:8px', onclick:()=>{
+    const nieuw = ta.value.split('\n').map(parseIng).filter(Boolean);
+    if(!nieuw.length){ toast('Niets herkend'); return; }
+    Array.from(rijen.children).forEach(r=>{
+      if(!r.querySelector('.ih-n').value.trim()) r.remove();
+    });
+    nieuw.forEach(i=> rijen.appendChild(ingRij(i, voegToe)));
+    ta.value = ''; plakPaneel.style.display = 'none';
+    toast(nieuw.length+' ingrediënten toegevoegd');
+  }},['Toevoegen']));
+  box.appendChild(plakPaneel);
+
+  box.lees = function(){
+    return Array.from(rijen.children).map(r=>{
+      const n = r.querySelector('.ih-n').value.trim();
+      if(!n) return null;
+      const ruw = r.querySelector('.ih-q').value.trim().replace(',', '.');
+      const g = ruw === '' ? null : parseFloat(ruw);
+      let u = r.querySelector('.eh-sel').value;
+      if(u === '__ander__') u = '';
+      return {q: (g!=null && !isNaN(g)) ? g : null, u:u, n:n};
+    }).filter(Boolean);
+  };
+  return box;
+}
+
 /* ---- winkelafdelingen ---- */
 function afdelingVan(naam){
   const k = String(naam||'').toLowerCase().trim();
@@ -1669,12 +1791,10 @@ function drawEdit(){
   row.appendChild(catWrap); row.appendChild(tempWrap); row.appendChild(persWrap); row.appendChild(tijdWrap);
   f.appendChild(row);
 
-  const ing = el('textarea',{placeholder:'1500 gr Gehakt\n3 flessen Tomatensaus\n1 el olijfolie\nsnuifje zout'});
-  ing.value = (d.ingredienten||[]).map(ingLineFull).join('\n');
-  const ingWrap = el('div',{style:'margin-top:16px'});
+  const ingEd = ingEditor(d.ingredienten);
+  const ingWrap = el('div',{style:'margin-top:18px'});
   ingWrap.appendChild(el('label',{text:'Ingrediënten'}));
-  ingWrap.appendChild(ing);
-  ingWrap.appendChild(el('div',{class:'hint', text:'Eén per lijn, hoeveelheid vooraan — dan kan de app ze omrekenen en samentellen.'}));
+  ingWrap.appendChild(ingEd);
   f.appendChild(ingWrap);
 
   const st = el('textarea',{placeholder:'Ui en wortel fijnsnijden.\nKip gaar laten trekken in de bouillon.\nRoux maken, blussen met het kookvocht.'});
@@ -1696,7 +1816,7 @@ function drawEdit(){
   const commit = ()=>{
     d.onderdelen = ondRefs.map(ref=>({
       naam: ref.nm.value.trim(),
-      ingredienten: ref.ti.value.split('\n').map(parseIng).filter(Boolean),
+      ingredienten: ref.ti.lees(),
       stappen: ref.ts.value.split('\n').map(x=>x.trim()).filter(Boolean)
     }));
     d.naam = naam.value.trim();
@@ -1704,7 +1824,7 @@ function drawEdit(){
     d.temp = cat.value==='hapje' ? temp.value : '';
     d.personen = Math.max(1, parseInt(pers.value,10)||4);
     d.tijd = tijd.value.trim();
-    d.ingredienten = ing.value.split('\n').map(parseIng).filter(Boolean);
+    d.ingredienten = ingEd.lees();
     d.stappen = st.value.split('\n').map(x=>x.trim()).filter(Boolean);
     d.notitie = nt.value.trim();
   };
@@ -1722,8 +1842,7 @@ function drawEdit(){
       commit(); d.onderdelen.splice(idx,1); drawEdit();
     }},['Weg']));
     b.appendChild(top);
-    const ti = el('textarea',{placeholder:'2 st sjalot\n5 cl rode wijnazijn\npeper'});
-    ti.value = (o.ingredienten||[]).map(ingLineFull).join('\n');
+    const ti = ingEditor(o.ingredienten);
     b.appendChild(ti);
     const ts = el('textarea',{style:'min-height:54px', placeholder:'Werkwijze (optioneel, kort)'});
     ts.value = (o.stappen||[]).join('\n');
