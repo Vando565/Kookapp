@@ -279,6 +279,8 @@
 <div id="modal"></div>
 <div class="toast" id="toast"></div>
 
+<script src="firebase-config.js"></script>
+
 <script id="startrecepten">
 window.KEUKENBOEK_SEED = [
  {
@@ -1004,12 +1006,36 @@ window.KEUKENBOEK_SEED = [
 
 <script>
 /* ------------------------------------------------------------------
-   Lokale opslag — zodat deze pagina ook werkt als gewone website
-   (GitHub Pages, of gewoon dubbelklikken op index.html).
-   Recepten en instellingen staan in localStorage,
-   foto's in de IndexedDB van je browser.
+   Opslaglaag voor de website-versie.
+
+   Staat er een geldige Firebase-configuratie in firebase-config.js?
+   Dan neemt opslag-firebase.js het over: recepten en foto's staan
+   dan centraal en iedereen met de link ziet hetzelfde.
+
+   Zo niet, dan valt alles terug op de opslag van deze browser:
+   recepten in localStorage, foto's in IndexedDB. Werkt prima, maar
+   dan heeft elk toestel zijn eigen kookboek.
    ------------------------------------------------------------------ */
 (function(){
+
+  /* ---------- claude.use() alvast klaarzetten ---------- */
+  var wachtrij = [], laag = null;
+  window.KEUKENBOEK_ZET_OPSLAG = function(o){
+    if(laag) return;
+    laag = o || {};
+    wachtrij.splice(0).forEach(function(w){ w[1](laag[w[0]] || null); });
+  };
+  window.claude = { use: function(naam){
+    if(laag) return Promise.resolve(laag[naam] || null);
+    return new Promise(function(res){ wachtrij.push([naam, res]); });
+  }};
+
+  var cfg = window.KEUKENBOEK_FIREBASE;
+  var metFirebase = !!(cfg && cfg.projectId && cfg.apiKey &&
+                       String(cfg.projectId).indexOf('VUL-') !== 0);
+  window.KEUKENBOEK_MET_FIREBASE = metFirebase;
+  if(metFirebase) return;      // opslag-firebase.js meldt zich zelf aan
+
   /* ---------- foto's in IndexedDB ---------- */
   var fotoCache = {};
   window.KEUKENBOEK_FOTOS = fotoCache;
@@ -1062,8 +1088,7 @@ window.KEUKENBOEK_SEED = [
     recepten:     'keukenboek.recepten.v1',
     instellingen: 'keukenboek.instellingen.v1'
   };
-  var tabel = {};      // naam -> array documenten
-  var luisteraars = {};
+  var tabel = {}, luisteraars = {};
 
   function lees(naam){
     try{ var v = JSON.parse(localStorage.getItem(SLEUTELS[naam])); return Array.isArray(v) ? v : null; }
@@ -1121,19 +1146,62 @@ window.KEUKENBOEK_SEED = [
     delete: function(id){ delete fotoCache[id]; return idbWis(id); }
   };
 
-  window.claude = { use: function(naam){
-    return Promise.resolve(naam === 'db' ? db : naam === 'assets' ? assets : null);
-  }};
+  window.KEUKENBOEK_ZET_OPSLAG({ db: db, assets: assets });
 
-  /* ---------- backup / herstel ---------- */
+  /* ---------- backup / herstel (met foto's) ---------- */
+  function naarBlob(d){
+    var p = String(d).split(','), bin = atob(p[1]), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], {type: (p[0].match(/:(.*?);/) || [,'image/jpeg'])[1]});
+  }
+  function haalAlleFotos(ids){
+    if (!ids.length) return Promise.resolve({});
+    return winkel('readonly').then(function(s){
+      if (!s) return {};
+      return Promise.all(ids.map(function(id){
+        return new Promise(function(res){
+          var rq = s.get(id);
+          rq.onsuccess = function(){
+            var b = rq.result;
+            if (!b) return res([id, null]);
+            var fr = new FileReader();
+            fr.onload  = function(){ res([id, fr.result]); };
+            fr.onerror = function(){ res([id, null]); };
+            fr.readAsDataURL(b);
+          };
+          rq.onerror = function(){ res([id, null]); };
+        });
+      })).then(function(paren){
+        var m = {};
+        paren.forEach(function(p){ if (p[1]) m[p[0]] = p[1]; });
+        return m;
+      });
+    });
+  }
+  function bewaarBestand(rijen){
+    var blob = new Blob([JSON.stringify(rijen, null, 2)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'recepten-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }
+
   window.KEUKENBOEK_LOKAAL = {
     exporteer: function(){
-      var blob = new Blob([JSON.stringify(tabel.recepten, null, 2)], {type:'application/json'});
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'recepten-' + new Date().toISOString().slice(0,10) + '.json';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      var rijen = tabel.recepten.map(function(r){ return Object.assign({}, r); });
+      var ids = [];
+      rijen.forEach(function(r){
+        (r.fotos || []).forEach(function(i){ if (ids.indexOf(i) < 0) ids.push(i); });
+      });
+      haalAlleFotos(ids).then(function(m){
+        rijen.forEach(function(r){
+          var eigen = {};
+          (r.fotos || []).forEach(function(i){ if (m[i]) eigen[i] = m[i]; });
+          if (Object.keys(eigen).length) r._fotos = eigen;
+        });
+        bewaarBestand(rijen);
+      }).catch(function(){ bewaarBestand(rijen); });
     },
     importeer: function(){
       var inp = document.createElement('input');
@@ -1147,6 +1215,16 @@ window.KEUKENBOEK_SEED = [
             if(!Array.isArray(v)) throw new Error('geen lijst');
             if(!confirm('Dit vervangt je huidige ' + tabel.recepten.length +
                         ' recepten door ' + v.length + ' uit het bestand. Doorgaan?')) return;
+            v.forEach(function(r){
+              if (!r || !r._fotos) return;
+              Object.keys(r._fotos).forEach(function(id){
+                try{
+                  var b = naarBlob(r._fotos[id]);
+                  idbZet(id, b).then(function(){ try{ fotoCache[id] = URL.createObjectURL(b); }catch(e){} });
+                }catch(e){}
+              });
+              delete r._fotos;
+            });
             tabel.recepten = v; schrijf('recepten'); meld('recepten');
           }catch(e){ alert('Dat bestand kon ik niet lezen.'); }
         };
@@ -1207,8 +1285,14 @@ const EENHEDEN = ['','g','gr','kg','ml','cl','dl','l','st','stuks','el','tl','ko
 const S = {
   tab:'hapje', sub:'alles', q:'', recepten:[], loaded:false, db:null, dbFail:false, assets:null,
   open:null, editing:null, lijst:new Set(), porties:{}, keuze:{}, modal:null, bezig:false,
-  instel:{volgorde:null, items:{}}, toonAfd:false
+  instel:{volgorde:null, items:{}}, toonAfd:false, eigenInstel:false
 };
+
+/* een eigen winkelvolgorde op dit toestel gaat voor op de gedeelde */
+try{
+  const lok = JSON.parse(localStorage.getItem('keukenboek.winkel') || 'null');
+  if(lok){ S.instel = {volgorde: lok.volgorde || null, items: lok.items || {}}; S.eigenInstel = true; }
+}catch(e){}
 
 /* ============================ helpers ============================ */
 const $ = s => document.querySelector(s);
@@ -1374,9 +1458,15 @@ function afdVolgorde(){
   return v.filter(id=>basis.indexOf(id)>-1).concat(basis.filter(id=>v.indexOf(id)<0));
 }
 async function bewaarInstel(){
-  if(!S.db) return;
-  try{ await S.db.doc('instellingen/winkel').set({id:'winkel', volgorde:afdVolgorde(), items:S.instel.items||{}}); }
-  catch(e){ toast('Volgorde bewaren lukte niet'); }
+  const waarde = {id:'winkel', volgorde:afdVolgorde(), items:S.instel.items||{}};
+  if(S.db){
+    try{ await S.db.doc('instellingen/winkel').set(waarde); return; }
+    catch(e){ /* geen schrijfrecht: dan houden we het op dit toestel bij */ }
+  }
+  try{
+    localStorage.setItem('keukenboek.winkel', JSON.stringify(waarde));
+    S.eigenInstel = true;
+  }catch(e){ toast('Volgorde bewaren lukte niet'); }
 }
 function verplaatsAfd(id, richting){
   const v = afdVolgorde().slice();
@@ -2032,6 +2122,7 @@ let timer = setTimeout(()=>{ if(!S.loaded){ S.dbFail = true; S.loaded = true; re
     S.db = db;
     try{
       db.collection('instellingen').onSnapshot(snap=>{
+        if(S.eigenInstel) return;
         const d = (snap.docs||[]).filter(x=>x.id==='winkel')[0];
         if(!d) return;
         const v = d.data() || {};
@@ -2056,9 +2147,16 @@ let timer = setTimeout(()=>{ if(!S.loaded){ S.dbFail = true; S.loaded = true; re
 </script>
 <footer style="max-width:1040px;margin:0 auto;padding:30px 18px 44px;border-top:1px solid var(--line);
   display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13px">
-  <span style="margin-right:auto">Alles staat in de opslag van deze browser. Maak af en toe een backup.</span>
-  <button class="btn" onclick="KEUKENBOEK_LOKAAL.exporteer()">⬇ Backup maken</button>
-  <button class="btn" onclick="KEUKENBOEK_LOKAAL.importeer()">⬆ Backup herstellen</button>
+  <span id="opslag-uitleg" style="margin-right:auto">Alles staat in de opslag van deze browser. Maak af en toe een backup.</span>
+  <button class="btn" onclick="window.KEUKENBOEK_LOKAAL&&KEUKENBOEK_LOKAAL.exporteer()">⬇ Backup maken</button>
+  <button class="btn" onclick="window.KEUKENBOEK_LOKAAL&&KEUKENBOEK_LOKAAL.importeer()">⬆ Backup herstellen</button>
 </footer>
+<script type="module" src="opslag-firebase.js"></script>
+<script>
+if (window.KEUKENBOEK_MET_FIREBASE) {
+  document.getElementById('opslag-uitleg').textContent =
+    'Gedeeld kookboek — iedereen met de link ziet dezelfde recepten en foto’s.';
+}
+</script>
 </body>
 </html>
