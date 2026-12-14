@@ -1,0 +1,720 @@
+[
+  {
+    "categorie": "hapje",
+    "favoriet": false,
+    "fotos": [],
+    "id": "kaasdip",
+    "ingredienten": [
+      {
+        "n": "Roomkaas",
+        "q": 400,
+        "u": "gr"
+      },
+      {
+        "n": "Zongedroogde tomaten",
+        "q": 300,
+        "u": "gr"
+      },
+      {
+        "n": "Pijnboompitten",
+        "q": 0.5,
+        "u": "st"
+      },
+      {
+        "n": "Bieslook",
+        "q": 1,
+        "u": "plant"
+      },
+      {
+        "n": "Look",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Provençaalse kruiden",
+        "q": 1,
+        "u": "el"
+      },
+      {
+        "n": "Sjalot",
+        "q": 1,
+        "u": "st"
+      }
+    ],
+    "naam": "Kaasdip",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 8,
+    "stappen": [],
+    "temp": "koud",
+    "tijd": ""
+  },
+  {
+    "categorie": "hapje",
+    "favoriet": true,
+    "fotos": [],
+    "id": "oesters",
+    "ingredienten": [
+      {
+        "n": "Oesters",
+        "q": 24,
+        "u": "st"
+      },
+      {
+        "n": "Citroen",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Grof zeezout of ijs (presentatie)",
+        "q": 1,
+        "u": "pak"
+      }
+    ],
+    "naam": "Oesters",
+    "notitie": "Vink hieronder aan wat je erbij maakt — enkel die ingrediënten komen op je boodschappenlijst.",
+    "onderdelen": [
+      {
+        "ingredienten": [
+          {
+            "n": "Sjalot",
+            "q": 2,
+            "u": "st"
+          },
+          {
+            "n": "Rode wijnazijn",
+            "q": 5,
+            "u": "cl"
+          },
+          {
+            "n": "Zwarte peper",
+            "q": 1,
+            "u": "snuifje"
+          }
+        ],
+        "naam": "Mignonette (sjalot & rode wijnazijn)",
+        "stappen": [
+          "Sjalot heel fijn snijden.",
+          "Mengen met de azijn en de peper.",
+          "Minstens 30 min laten trekken, koud serveren."
+        ]
+      },
+      {
+        "ingredienten": [
+          {
+            "n": "Kappers",
+            "q": 2,
+            "u": "el"
+          },
+          {
+            "n": "Olijfolie",
+            "q": 2,
+            "u": "el"
+          }
+        ],
+        "naam": "Gepofte kappers",
+        "stappen": [
+          "Kappers heel goed droogdeppen.",
+          "In hete olie bakken tot ze openspringen en krokant zijn.",
+          "Laten uitlekken op keukenpapier."
+        ]
+      },
+      {
+        "ingredienten": [
+          {
+            "n": "Ponzu",
+            "q": 4,
+            "u": "el"
+          },
+          {
+            "n": "Lente-ui",
+            "q": 1,
+            "u": "st"
+          },
+          {
+            "n": "Sesamzaad",
+            "q": 1,
+            "u": "tl"
+          }
+        ],
+        "naam": "Ponzu & lente-ui",
+        "stappen": [
+          "Lente-ui in fijne ringetjes snijden.",
+          "Een lepeltje ponzu over de oester, afwerken met lente-ui en sesam."
+        ]
+      },
+      {
+        "ingredienten": [
+          {
+            "n": "Citroen",
+            "q": 1,
+            "u": "st"
+          },
+          {
+            "n": "Zwarte peper",
+            "q": 1,
+            "u": "snuifje"
+          }
+        ],
+        "naam": "Citroen & zwarte peper",
+        "stappen": [
+          "Citroen in partjes, peper vers malen bij het serveren."
+        ]
+      },
+      {
+        "ingredienten": [
+          {
+            "n": "Tabasco",
+            "q": 1,
+            "u": "st"
+          }
+        ],
+        "naam": "Tabasco",
+        "stappen": []
+      }
+    ],
+    "personen": 6,
+    "stappen": [
+      "Oesters koud houden tot net voor het serveren, op een bed van grof zeezout of ijs.",
+      "Openen met een oestermes, het eerste vocht weggieten en het tweede laten lopen.",
+      "Het vlees losmaken van de schelp zodat niemand moet prutsen."
+    ],
+    "temp": "koud",
+    "tijd": "20 min"
+  },
+  {
+    "categorie": "hapje",
+    "favoriet": false,
+    "fotos": [],
+    "id": "tapenadedip",
+    "ingredienten": [
+      {
+        "n": "Zongedroogde tomaten",
+        "q": 470,
+        "u": "gr"
+      },
+      {
+        "n": "Pijnboompitten",
+        "q": 0.5,
+        "u": "st"
+      },
+      {
+        "n": "Provençaalse kruiden",
+        "q": 1,
+        "u": "el"
+      },
+      {
+        "n": "Brugse oude kaas",
+        "q": 1,
+        "u": "spie"
+      },
+      {
+        "n": "Sjalot",
+        "q": 1,
+        "u": "st"
+      }
+    ],
+    "naam": "Tapenadedip",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 8,
+    "stappen": [],
+    "temp": "koud",
+    "tijd": ""
+  },
+  {
+    "categorie": "hapje",
+    "favoriet": false,
+    "fotos": [],
+    "id": "worstenbroodjes",
+    "ingredienten": [
+      {
+        "n": "Bladerdeeg",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Kippengehakt",
+        "q": 500,
+        "u": "gr"
+      },
+      {
+        "n": "Gele curry",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Bladpeterselie",
+        "q": 1,
+        "u": "plant"
+      },
+      {
+        "n": "Sjalot",
+        "q": 2,
+        "u": "st"
+      }
+    ],
+    "naam": "Worstenbroodjes",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 8,
+    "stappen": [],
+    "temp": "warm",
+    "tijd": ""
+  },
+  {
+    "categorie": "hoofd",
+    "favoriet": false,
+    "fotos": [],
+    "id": "lasagne",
+    "ingredienten": [
+      {
+        "n": "Gehakt",
+        "q": 1500,
+        "u": "gr"
+      },
+      {
+        "n": "Tomatensaus",
+        "q": 3,
+        "u": "flessen"
+      },
+      {
+        "n": "Courgette",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Paprika",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Rode ui",
+        "q": 4,
+        "u": "st"
+      },
+      {
+        "n": "Grote wortelen",
+        "q": 6,
+        "u": "st"
+      },
+      {
+        "n": "Aubergine",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Tomatenpuree",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Bouillon (groente)",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Boter",
+        "q": 400,
+        "u": "gr"
+      },
+      {
+        "n": "Bloem",
+        "q": 450,
+        "u": "gr"
+      },
+      {
+        "n": "Geraspte mozzarella",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "00-bloem",
+        "q": 800,
+        "u": "gr"
+      },
+      {
+        "n": "Wijn",
+        "q": 0.5,
+        "u": "fles"
+      },
+      {
+        "n": "Eieren",
+        "q": 12,
+        "u": "st"
+      }
+    ],
+    "naam": "Lasagne",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 13,
+    "stappen": [],
+    "temp": "",
+    "tijd": ""
+  },
+  {
+    "categorie": "hoofd",
+    "favoriet": false,
+    "fotos": [],
+    "id": "slaatjes",
+    "ingredienten": [
+      {
+        "n": "Boursin kaas",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Gegrilde ham",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Serranoham",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Pompoenpitten",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Rozijnen",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Witloof",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "IJsbergsla",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Witte kool",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Kerstomaten",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Lenteui",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Komkommer",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Sojascheuten",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Linzen",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Kikkererwten",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Vinaigrette",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Kip",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Paprika",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Rucola",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Geitenkaas met spek",
+        "q": 2,
+        "u": "st"
+      }
+    ],
+    "naam": "Slaatjes",
+    "notitie": "Basislijst voor een slaatjesbuffet — zet gerust elk slaatje apart als variatie.",
+    "onderdelen": [],
+    "personen": 8,
+    "stappen": [],
+    "temp": "",
+    "tijd": ""
+  },
+  {
+    "categorie": "hoofd",
+    "favoriet": false,
+    "fotos": [],
+    "id": "spaghetti",
+    "ingredienten": [
+      {
+        "n": "Gehakt",
+        "q": 1500,
+        "u": "gr"
+      },
+      {
+        "n": "Tomatensaus",
+        "q": 3,
+        "u": "flessen"
+      },
+      {
+        "n": "Courgette",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Paprika",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Rode ui",
+        "q": 3,
+        "u": "st"
+      },
+      {
+        "n": "Grote wortelen",
+        "q": 6,
+        "u": "st"
+      },
+      {
+        "n": "Aubergine",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Tomatenpuree",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Bouillon (groente)",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Champignons",
+        "q": 500,
+        "u": "gr"
+      },
+      {
+        "n": "Wijn",
+        "q": 0.5,
+        "u": "fles"
+      },
+      {
+        "n": "Spaghetti",
+        "q": 3,
+        "u": "st"
+      },
+      {
+        "n": "Smaaktomaten",
+        "q": 6,
+        "u": "st"
+      }
+    ],
+    "naam": "Spaghetti",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 10,
+    "stappen": [],
+    "temp": "",
+    "tijd": ""
+  },
+  {
+    "categorie": "hoofd",
+    "favoriet": false,
+    "fotos": [],
+    "id": "stoofvlees",
+    "ingredienten": [
+      {
+        "n": "Stoofvlees",
+        "q": 2.4,
+        "u": "kg"
+      },
+      {
+        "n": "Uien",
+        "q": 4,
+        "u": "st"
+      },
+      {
+        "n": "Bruin bier",
+        "q": 4,
+        "u": "flessen"
+      },
+      {
+        "n": "Kruidentuiltje",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Kruidnagel",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Luikse stroop",
+        "q": 3,
+        "u": "el"
+      },
+      {
+        "n": "Boterham bruin",
+        "q": 2,
+        "u": "st"
+      },
+      {
+        "n": "Mosterd",
+        "q": 4,
+        "u": "el"
+      },
+      {
+        "n": "Azijn",
+        "q": 1,
+        "u": "el"
+      }
+    ],
+    "naam": "Stoofvlees",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 8,
+    "stappen": [],
+    "temp": "",
+    "tijd": ""
+  },
+  {
+    "categorie": "hoofd",
+    "favoriet": false,
+    "fotos": [],
+    "id": "volauvent",
+    "ingredienten": [
+      {
+        "n": "Kippenbillen",
+        "q": 16,
+        "u": "billen"
+      },
+      {
+        "n": "Selder",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Wortelen",
+        "q": 7,
+        "u": "st"
+      },
+      {
+        "n": "Grote uien",
+        "q": 5,
+        "u": "st"
+      },
+      {
+        "n": "Tijm",
+        "q": 1,
+        "u": "plant"
+      },
+      {
+        "n": "Laurier",
+        "q": 6,
+        "u": "bladen"
+      },
+      {
+        "n": "Kruidnagel",
+        "q": 5,
+        "u": "st"
+      },
+      {
+        "n": "Prei",
+        "q": 4,
+        "u": "st"
+      },
+      {
+        "n": "Peperbollen",
+        "q": 50,
+        "u": "bollen"
+      },
+      {
+        "n": "Peterseliestelen",
+        "q": 1,
+        "u": "plant"
+      },
+      {
+        "n": "Boter",
+        "q": 200,
+        "u": "gr"
+      },
+      {
+        "n": "Bloem",
+        "q": 250,
+        "u": "gr"
+      },
+      {
+        "n": "Room",
+        "q": 500,
+        "u": "ml"
+      },
+      {
+        "n": "Kippengehakt",
+        "q": 500,
+        "u": "gr"
+      },
+      {
+        "n": "Citroen",
+        "q": 1,
+        "u": "st"
+      },
+      {
+        "n": "Look",
+        "q": 6,
+        "u": "tenen"
+      },
+      {
+        "n": "Rozemarijn",
+        "q": 1,
+        "u": "plant"
+      },
+      {
+        "n": "Champignons",
+        "q": 500,
+        "u": "gr"
+      },
+      {
+        "n": "Madeira",
+        "q": 2,
+        "u": "scheutje"
+      },
+      {
+        "n": "Paneermeel",
+        "q": 1,
+        "u": "pak"
+      }
+    ],
+    "naam": "Vol-au-vent",
+    "notitie": "",
+    "onderdelen": [],
+    "personen": 10,
+    "stappen": [],
+    "temp": "",
+    "tijd": ""
+  }
+]
