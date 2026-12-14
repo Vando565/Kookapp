@@ -12,13 +12,18 @@ Alles draait in de browser. Geen server, geen account, geen build-stap.
 |---|---|
 | `index.html` | De volledige app. Eén bestand: HTML, CSS en JavaScript samen. |
 | `recepten.json` | De startrecepten, los bijgevoegd als backup en om te herstellen. |
+| `logo.png` | Het logo op volle grootte, met doorzichtige achtergrond. |
+| `icon-180.png`, `icon-192.png`, `icon-512.png` | Het logo als pictogram, voor je startscherm en het tabblad. |
+| `site.webmanifest` | Zorgt dat de app met logo en zonder browserbalk opent. |
 
 De startrecepten zitten ook al ín `index.html`, dus de app werkt meteen.
+Het logo in de kop van de pagina zit ook in `index.html` zelf ingebakken, dus dat
+werkt ook als je enkel dat ene bestand zou gebruiken.
 
 ## Online zetten met GitHub Pages
 
 1. Maak een nieuwe repository op GitHub, bijvoorbeeld `keukenboek`.
-2. Sleep `index.html` en `recepten.json` naar de repository (**Add file → Upload files**) en bevestig met **Commit changes**.
+2. Sleep alle bestanden hierboven naar de repository (**Add file → Upload files**) en bevestig met **Commit changes**.
 3. Ga naar **Settings → Pages**.
 4. Bij *Source* kies je **Deploy from a branch**, bij *Branch* kies je `main` en de map `/ (root)`. Klik **Save**.
 5. Na een minuut staat de app op `https://<jouw-gebruikersnaam>.github.io/keukenboek/`.
