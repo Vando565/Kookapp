@@ -213,6 +213,11 @@
   @keyframes pulse{50%{opacity:.5}}
   .lijst-rec{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
   .lijst-rec .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  ul.ing li input.vink{
+    width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin:1px 2px 0 0
+  }
+  ul.ing li.af .q,ul.ing li.af .nm{text-decoration:line-through;opacity:.42}
+  ul.ing li.af .afd-sel{opacity:.2}
   .afd-kop{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:16px 0 7px;padding-left:2px}
   .afd-sel{
     border:0;background:none;color:var(--muted);font-size:11.5px;max-width:112px;text-align:right;
@@ -1286,7 +1291,8 @@ const EENHEDEN = ['','g','gr','kg','ml','cl','dl','l','st','stuks','el','tl','ko
 const S = {
   tab:'hapje', sub:'alles', q:'', recepten:[], loaded:false, db:null, dbFail:false, assets:null,
   open:null, editing:null, lijst:new Set(), porties:{}, keuze:{}, modal:null, bezig:false,
-  instel:{volgorde:null, items:{}}, toonAfd:false, eigenInstel:false
+  instel:{volgorde:null, items:{}}, toonAfd:false, eigenInstel:false,
+  gevinkt: laadGevinkt()
 };
 
 /* een eigen winkelvolgorde op dit toestel gaat voor op de gedeelde */
@@ -1443,6 +1449,18 @@ function ingEditor(lijst){
     }).filter(Boolean);
   };
   return box;
+}
+
+/* ---- afgevinkte boodschappen ---- */
+function vinkSleutel(naam){ return String(naam||'').toLowerCase().trim(); }
+function laadGevinkt(){
+  try{
+    const v = JSON.parse(localStorage.getItem('keukenboek.gevinkt') || '[]');
+    return new Set(Array.isArray(v) ? v : []);
+  }catch(e){ return new Set(); }
+}
+function bewaarGevinkt(){
+  try{ localStorage.setItem('keukenboek.gevinkt', JSON.stringify(Array.from(S.gevinkt))); }catch(e){}
 }
 
 /* ---- winkelafdelingen ---- */
@@ -2038,16 +2056,37 @@ function drawLijst(){
   alle.forEach(it=>{ const a = afdelingVan(it.naam); (perAfd[a] = perAfd[a]||[]).push(it); });
   const volg = afdVolgorde().filter(a=>perAfd[a] && perAfd[a].length);
 
-  const tekst = volg.map(a=>
-    afdelingNaam(a).toUpperCase()+'\n'+perAfd[a].map(i=>'- '+i.tekst).join('\n')
-  ).join('\n\n');
+  alle.forEach(it=>{ it.k = vinkSleutel(it.naam); });
+
+  function nogNodig(){ return alle.filter(it=>!S.gevinkt.has(it.k)).length; }
+  function maakTekst(){
+    return volg.map(a=>{
+      const rijen = perAfd[a].filter(it=>!S.gevinkt.has(it.k));
+      if(!rijen.length) return null;
+      return afdelingNaam(a).toUpperCase()+'\n'+rijen.map(i=>'- '+i.tekst).join('\n');
+    }).filter(Boolean).join('\n\n');
+  }
 
   const s2 = el('div',{class:'sec'});
   const hd = el('div',{class:'sec-hd'});
-  hd.appendChild(el('h3',{text:'Alles samen ('+alle.length+')'}));
-  hd.appendChild(el('button',{class:'btn primary', onclick:()=>copy(tekst,'Boodschappenlijst gekopieerd')},['📋 Kopieer lijst']));
+  const telKop = el('h3',{text:''});
+  function werkTelBij(){
+    const n = nogNodig();
+    telKop.textContent = (n === alle.length)
+      ? 'Alles samen (' + alle.length + ')'
+      : 'Nog nodig: ' + n + ' van ' + alle.length;
+  }
+  werkTelBij();
+  hd.appendChild(telKop);
+  hd.appendChild(el('button',{class:'btn primary', onclick:()=>{
+    const t = maakTekst();
+    if(!t){ toast('Alles staat afgevinkt'); return; }
+    copy(t, 'Boodschappenlijst gekopieerd');
+  }},['📋 Kopieer lijst']));
   if(navigator.share) hd.appendChild(el('button',{class:'btn', style:'margin-left:0', onclick:async()=>{
-    try{ await navigator.share({title:'Boodschappenlijst', text:tekst}); }catch(e){}
+    const t = maakTekst();
+    if(!t){ toast('Alles staat afgevinkt'); return; }
+    try{ await navigator.share({title:'Boodschappenlijst', text:t}); }catch(e){}
   }},['↗ Delen']));
   hd.appendChild(el('button',{class:'btn', style:'margin-left:0', onclick:()=>{ S.toonAfd=!S.toonAfd; drawLijst(); }},
     [S.toonAfd ? '✓ Volgorde' : '⇅ Volgorde']));
@@ -2071,6 +2110,15 @@ function drawLijst(){
     const ul = el('ul',{class:'ing'});
     perAfd[a].forEach(it=>{
       const li = el('li');
+      const vink = el('input',{type:'checkbox', class:'vink', title:'Vink af wat je al in huis hebt'});
+      vink.checked = S.gevinkt.has(it.k);
+      if(vink.checked) li.classList.add('af');
+      vink.addEventListener('change',()=>{
+        if(vink.checked) S.gevinkt.add(it.k); else S.gevinkt.delete(it.k);
+        li.classList.toggle('af', vink.checked);
+        bewaarGevinkt(); werkTelBij();
+      });
+      li.appendChild(vink);
       li.appendChild(el('span',{class:'q', text:it.qt}));
       li.appendChild(el('span',{class:'nm', text:it.naam}));
       const sel = el('select',{class:'afd-sel', title:'Zet dit in een andere afdeling'});
@@ -2093,6 +2141,10 @@ function drawLijst(){
 
   const foot = el('div',{class:'foot'});
   foot.appendChild(el('button',{class:'btn ghost', onclick:()=>{S.lijst.clear();renderLijstKnop();render();drawLijst();}},['Lijst wissen']));
+  foot.appendChild(el('button',{class:'btn ghost', onclick:()=>{
+    alle.forEach(it=>S.gevinkt.delete(it.k));
+    bewaarGevinkt(); drawLijst();
+  }},['Vinkjes wissen']));
   box.appendChild(foot);
   openSheet(box);
 }
