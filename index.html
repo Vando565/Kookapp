@@ -1290,7 +1290,7 @@ const EENHEDEN = ['','g','gr','kg','ml','cl','dl','l','st','stuks','el','tl','ko
 
 const S = {
   tab:'hapje', sub:'alles', q:'', recepten:[], loaded:false, db:null, dbFail:false, assets:null,
-  open:null, editing:null, lijst:new Set(), porties:{}, keuze:{}, modal:null, bezig:false,
+  open:null, editing:null, lijst:laadLijst(), porties:laadPorties(), keuze:{}, modal:null, bezig:false,
   instel:{volgorde:null, items:{}}, toonAfd:false, eigenInstel:false,
   gevinkt: laadGevinkt()
 };
@@ -1461,6 +1461,26 @@ function laadGevinkt(){
 }
 function bewaarGevinkt(){
   try{ localStorage.setItem('keukenboek.gevinkt', JSON.stringify(Array.from(S.gevinkt))); }catch(e){}
+}
+
+/* ---- boodschappenlijst onthouden tussen sessies ---- */
+function laadLijst(){
+  try{
+    const v = JSON.parse(localStorage.getItem('keukenboek.lijst') || '[]');
+    return new Set(Array.isArray(v) ? v : []);
+  }catch(e){ return new Set(); }
+}
+function laadPorties(){
+  try{
+    const v = JSON.parse(localStorage.getItem('keukenboek.porties') || '{}');
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }catch(e){ return {}; }
+}
+function bewaarLijst(){
+  try{
+    localStorage.setItem('keukenboek.lijst', JSON.stringify(Array.from(S.lijst)));
+    localStorage.setItem('keukenboek.porties', JSON.stringify(S.porties));
+  }catch(e){}
 }
 
 /* ---- winkelafdelingen ---- */
@@ -1700,6 +1720,7 @@ function cardFor(r){
   cb.checked = S.lijst.has(r.id);
   cb.addEventListener('change',()=>{
     if(cb.checked) S.lijst.add(r.id); else S.lijst.delete(r.id);
+    bewaarLijst();
     renderLijstKnop();
   });
   const lab = el('label',{for:'cb-'+r.id});
@@ -1761,9 +1782,9 @@ function drawDetail(){
   const hd = el('div',{class:'sec-hd'});
   hd.appendChild(el('h3',{text:'Ingrediënten'}));
   const st = el('div',{class:'stepper'});
-  st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.max(1,pers-1);drawDetail();}},['−']));
+  st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.max(1,pers-1);bewaarLijst();drawDetail();}},['−']));
   st.appendChild(el('span',{text:pers+(pers===1?' pers.':' pers.')}));
-  st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.min(60,pers+1);drawDetail();}},['+']));
+  st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.min(60,pers+1);bewaarLijst();drawDetail();}},['+']));
   hd.appendChild(st);
   hd.appendChild(el('button',{class:'btn', onclick:()=>copy(ingText(r,pers),'Ingrediënten gekopieerd')},['📋 Kopieer']));
   sec.appendChild(hd);
@@ -1846,6 +1867,7 @@ function drawDetail(){
   const inList = S.lijst.has(r.id);
   foot.appendChild(el('button',{class:'btn'+(inList?'':' primary'), onclick:()=>{
     if(inList) S.lijst.delete(r.id); else S.lijst.add(r.id);
+    bewaarLijst();
     renderLijstKnop(); render(); drawDetail();
   }},[inList ? '✓ Staat op lijst' : '🛒 Op boodschappenlijst']));
   foot.appendChild(el('button',{class:'btn', onclick:()=>openEdit(r.id)},['✎ Bewerken']));
@@ -1855,7 +1877,7 @@ function drawDetail(){
     (r.notitie?'\n\nNOTITIE\n'+r.notitie:''), 'Volledig recept gekopieerd')},['📄 Alles kopiëren']));
   foot.appendChild(el('button',{class:'btn danger', onclick:async()=>{
     if(!confirm('"'+r.naam+'" verwijderen?')) return;
-    await removeRec(r.id); S.lijst.delete(r.id); closeModal(); render();
+    await removeRec(r.id); S.lijst.delete(r.id); bewaarLijst(); closeModal(); render();
   }},['Verwijderen']));
   box.appendChild(foot);
 
@@ -2027,11 +2049,11 @@ function drawLijst(){
     const line = el('div',{class:'lijst-rec'});
     line.appendChild(el('span',{class:'nm', text:r.naam}));
     const st = el('div',{class:'stepper'});
-    st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.max(1,pers-1);drawLijst();}},['−']));
+    st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.max(1,pers-1);bewaarLijst();drawLijst();}},['−']));
     st.appendChild(el('span',{text:pers+' pers.'}));
-    st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.min(60,pers+1);drawLijst();}},['+']));
+    st.appendChild(el('button',{onclick:()=>{S.porties[r.id]=Math.min(60,pers+1);bewaarLijst();drawLijst();}},['+']));
     line.appendChild(st);
-    line.appendChild(el('button',{class:'x', title:'Van lijst halen', onclick:()=>{S.lijst.delete(r.id);renderLijstKnop();render();drawLijst();}},['✕']));
+    line.appendChild(el('button',{class:'x', title:'Van lijst halen', onclick:()=>{S.lijst.delete(r.id);bewaarLijst();renderLijstKnop();render();drawLijst();}},['✕']));
     s1.appendChild(line);
   });
   box.appendChild(s1);
@@ -2140,7 +2162,7 @@ function drawLijst(){
   box.appendChild(s2);
 
   const foot = el('div',{class:'foot'});
-  foot.appendChild(el('button',{class:'btn ghost', onclick:()=>{S.lijst.clear();renderLijstKnop();render();drawLijst();}},['Lijst wissen']));
+  foot.appendChild(el('button',{class:'btn ghost', onclick:()=>{S.lijst.clear();S.gevinkt.clear();bewaarLijst();bewaarGevinkt();renderLijstKnop();render();drawLijst();}},['Lijst wissen']));
   foot.appendChild(el('button',{class:'btn ghost', onclick:()=>{
     alle.forEach(it=>S.gevinkt.delete(it.k));
     bewaarGevinkt(); drawLijst();
@@ -2191,6 +2213,12 @@ let timer = setTimeout(()=>{ if(!S.loaded){ S.dbFail = true; S.loaded = true; re
         return d;
       });
       S.loaded = true; S.dbFail = false;
+      /* gerechten die intussen verdwenen zijn uit de bewaarde lijst halen */
+      let weg = false;
+      Array.from(S.lijst).forEach(id=>{
+        if(!S.recepten.some(r=>r.id===id)){ S.lijst.delete(id); delete S.porties[id]; weg = true; }
+      });
+      if(weg) bewaarLijst();
       render();
       if(S.modal==='detail' && S.open) drawDetail();
       else if(S.modal==='lijst') drawLijst();
